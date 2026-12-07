@@ -1,0 +1,205 @@
+log_weighin:
+  fields:
+    weight:
+      required: true
+      example: 80.4
+      selector:
+        number:
+          mode: box
+          step: 0.1
+    unit:
+      selector:
+        select:
+          options:
+            - kg
+            - lb
+          mode: dropdown
+    date:
+      selector:
+        date:
+    entry_id:
+      selector:
+        text:
+
+trigger_test_event:
+  fields:
+    event_type:
+      selector:
+        select:
+          options:
+            - workout.finished
+            - workout.pr
+            - weighin.logged
+          mode: dropdown
+      default: workout.finished
+    entry_id:
+      selector:
+        text:
+
+get_workout_history:
+  fields:
+    days:
+      selector:
+        number:
+          min: 1
+          max: 365
+          step: 1
+          mode: slider
+      default: 30
+    entry_id:
+      selector:
+        text:
+
+get_routines:
+  fields:
+    entry_id:
+      selector:
+        text:
+
+
+start_rest_timer:
+  fields:
+    seconds:
+      example: 90
+      selector:
+        number:
+          min: 1
+          max: 3600
+          step: 5
+          mode: box
+          unit_of_measurement: s
+    device_id:
+      selector:
+        text:
+    entry_id:
+      selector:
+        text:
+
+cancel_rest_timer:
+  fields:
+    device_id:
+      selector:
+        text:
+    entry_id:
+      selector:
+        text:
+
+coach_review:
+  fields:
+    note:
+      example: "Knie zwickt, weniger Kniebeugen"
+      selector:
+        text:
+          multiline: true
+    lang:
+      selector:
+        select:
+          options:
+            - de
+            - en
+          mode: dropdown
+    entry_id:
+      selector:
+        text:
+
+coach_ask:
+  fields:
+    question:
+      required: true
+      example: "Soll ich heute Beine trainieren?"
+      selector:
+        text:
+          multiline: true
+    lang:
+      example: de
+      selector:
+        text:
+    wait:
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: s
+          mode: box
+    notify:
+      default: false
+      selector:
+        boolean:
+    entry_id:
+      selector:
+        text:
+
+coach_debrief:
+  fields:
+    workout_id:
+      selector:
+        text:
+    lang:
+      example: de
+      selector:
+        text:
+    wait:
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: s
+          mode: box
+    notify:
+      default: false
+      selector:
+        boolean:
+    entry_id:
+      selector:
+        text:
+
+set_rest_day:
+  fields:
+    date:
+      selector:
+        date:
+    clear:
+      default: false
+      selector:
+        boolean:
+    entry_id:
+      selector:
+        text:
+
+move_day:
+  fields:
+    from_date:
+      required: true
+      selector:
+        date:
+    to_date:
+      required: true
+      selector:
+        date:
+    entry_id:
+      selector:
+        text:
+
+add_day_note:
+  fields:
+    date:
+      selector:
+        date:
+    tag:
+      selector:
+        select:
+          options:
+            - sick
+            - travel
+            - rest
+            - injured
+          mode: dropdown
+    text:
+      selector:
+        text:
+          multiline: true
+    entry_id:
+      selector:
+        text:

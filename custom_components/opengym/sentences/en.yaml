@@ -1,0 +1,81 @@
+# openGym – Assist sentences (English). Managed by the openGym integration.
+language: "en"
+intents:
+  OpenGymNextWorkout:
+    data:
+      - sentences:
+          - "when is my next (workout|training|session)"
+          - "what is my next (workout|training|session)"
+          - "what am I training next"
+          - "what('s| is) on [my] (training plan|workout plan) [today]"
+  OpenGymWeekSummary:
+    data:
+      - sentences:
+          - "how (often|many times) did I (work out|train) this week"
+          - "how is my training week [going]"
+          - "how much did I (lift|train) this week"
+          - "[my] (weekly|week's) (workout|training) summary"
+  OpenGymLastWorkout:
+    data:
+      - sentences:
+          - "when did I last (work out|train)"
+          - "when was my last (workout|training|session)"
+  OpenGymLogWeight:
+    data:
+      - sentences:
+          # every pattern names the weight or a unit, so "record a video" or
+          # "save the date" never end up as a weigh-in
+          - "(log|record|save) [my] weight [as|of] {weight} [{unit}] [in opengym]"
+          - "(log|record|save) {weight} {unit} [in opengym]"
+          - "I weigh {weight} [{unit}] [today]"
+          - "my weight is {weight} [{unit}] [today]"
+  OpenGymStartRestTimer:
+    data:
+      - sentences:
+          - "start [the|my|a] rest [timer]"
+          - "start [the|my|a] rest [timer] (for|of) {seconds} seconds"
+          - "start [the|my|a] rest [timer] (for|of) {minutes} minute[s]"
+          - "[start] [a] {seconds} second[s] rest [timer]"
+          - "[start] [a] {minutes} minute[s] rest [timer]"
+          - "rest [for] {seconds} seconds"
+          - "rest [for] {minutes} minute[s]"
+  OpenGymCancelRestTimer:
+    data:
+      - sentences:
+          - "(stop|cancel|end) [the|my] rest [timer]"
+  OpenGymRecommendation:
+    data:
+      - sentences:
+          - "what should I train today"
+          - "which muscle[s| groups] should I train [today]"
+          - "what('s| is) the best [thing] to train today"
+          - "[my] training recommendation [for today]"
+  OpenGymCoachAsk:
+    data:
+      - sentences:
+          - "ask [the|my] coach [about|whether|if] {question}"
+          - "[hey] coach[,] {question}"
+  OpenGymCoachDebrief:
+    data:
+      - sentences:
+          - "how was my [last] (workout|training|session)"
+          - "(rate|review|debrief) my [last] (workout|training|session)"
+lists:
+  question:
+    wildcard: true
+  weight:
+    wildcard: true
+  unit:
+    values:
+      - in: "(kilo|kilos|kilogram|kilograms|kg)"
+        out: "kg"
+      - in: "(pound|pounds|lb|lbs)"
+        out: "lb"
+  seconds:
+    range:
+      from: 5
+      to: 600
+  minutes:
+    range:
+      from: 1
+      to: 10

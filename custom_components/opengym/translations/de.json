@@ -1,0 +1,679 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "openGym verbinden",
+        "description": "Adresse deiner openGym-Instanz, z. B. http://192.168.1.50:3000. Das ist die URL, unter der openGym bei dir läuft (Browser-Adressleiste), nicht die GitHub-Projektseite.",
+        "data": {
+          "url": "URL"
+        }
+      },
+      "pair": {
+        "title": "openGym koppeln",
+        "description": "1. Code erstellen: In der openGym-Web-App unter Einstellungen → Konto → „Mobile App koppeln“ (mit Passkey oder Passwort bestätigen) einen Code erzeugen und hier eintragen (5 Minuten gültig).\n\n2. Webhook einrichten (empfohlen, damit Home Assistant Änderungen sofort statt alle {poll_interval} Minuten per Poll erfährt): Lege in openGym unter Einstellungen → Integrationen → Webhooks eine neue Verbindung mit dieser URL an:\n{webhook_url}\nEvents: {events}. Das dabei angezeigte Signing Secret hier eintragen.\n\nOhne Webhook funktioniert die Integration trotzdem — dann werden Daten nur im Poll-Intervall aktualisiert.",
+        "data": {
+          "code": "Pairing-Code",
+          "name": "Name",
+          "secret": "Signing Secret (optional)",
+          "auto_webhook": "Webhook automatisch einrichten"
+        }
+      },
+      "reauth_confirm": {
+        "title": "openGym neu koppeln",
+        "description": "Die openGym-Sitzung ist ungültig. Erstelle in openGym einen neuen Pairing-Code (openGym-Web-App: Einstellungen → Konto → „Mobile App koppeln“) und trage ihn hier ein.",
+        "data": {
+          "code": "Pairing-Code"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "openGym ist unter dieser URL nicht erreichbar.",
+      "invalid_code": "Code falsch oder abgelaufen (5 Minuten gültig).",
+      "unknown": "Unerwarteter Fehler, siehe Home-Assistant-Protokoll."
+    },
+    "abort": {
+      "already_configured": "Diese Instanz ist bereits eingerichtet.",
+      "reauth_successful": "Neuer Token erfolgreich geholt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "poll_interval": "Poll-Intervall (Minuten)",
+          "rev_interval": "Schnellprüfung (Sekunden, 0 = aus)",
+          "max_heart_rate": "Maximale Herzfrequenz (bpm, für HF-Zonen)",
+          "assist_sentences": "Sprachbefehle (Assist)",
+          "import_statistics": "Verlauf in die Langzeitstatistik übernehmen",
+          "coach_auto_debrief": "Coach: jedes neue Workout auswerten"
+        },
+        "data_description": {
+          "rev_interval": "Prüft openGyms Revision (wenige Bytes) und Live-Daten; das ganze Dokument wird nur bei Änderungen geladen.",
+          "max_heart_rate": "Zonen 1–5 = 50/60/70/80/90 % dieses Werts.",
+          "assist_sentences": "Legt deutsche und englische Sätze in config/custom_sentences/ an (z. B. „Wann ist mein nächstes Training?“, „Trag 80,4 Kilo ein“). Ausschalten entfernt sie wieder.",
+          "import_statistics": "Körpergewicht, Volumen pro Trainingstag und geschätztes 1RM deiner meistgemachten Übungen – rückwirkend bis zum ersten Training, für Statistik-Diagramme.",
+          "coach_auto_debrief": "Direkt nach einem neuen Workout liest der Coach es; die Auswertung erscheint im Logbuch, als Ereignis und in openGym. Verbraucht das Tageskontingent des Coaches."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_workout": {
+        "name": "Letztes Workout"
+      },
+      "last_record": {
+        "name": "Letzter Personal Record"
+      },
+      "last_weighin": {
+        "name": "Letzte Wägung"
+      },
+      "week_volume": {
+        "name": "Volumen diese Woche"
+      },
+      "week_workouts": {
+        "name": "Workouts diese Woche"
+      },
+      "streak": {
+        "name": "Workout-Streak"
+      },
+      "week_streak": {
+        "name": "Wochenserie"
+      },
+      "next_session": {
+        "name": "Nächste Einheit"
+      },
+      "total_lifting": {
+        "name": "Gesamt gehoben"
+      },
+      "muscle_chest": {
+        "name": "Brust Trainingspause"
+      },
+      "muscle_upper_back": {
+        "name": "Oberer Rücken Trainingspause"
+      },
+      "muscle_lower_back": {
+        "name": "Unterer Rücken Trainingspause"
+      },
+      "muscle_trapezius": {
+        "name": "Trapez Trainingspause"
+      },
+      "muscle_deltoids": {
+        "name": "Schultern Trainingspause"
+      },
+      "muscle_biceps": {
+        "name": "Bizeps Trainingspause"
+      },
+      "muscle_triceps": {
+        "name": "Trizeps Trainingspause"
+      },
+      "muscle_forearms": {
+        "name": "Unterarme Trainingspause"
+      },
+      "muscle_quadriceps": {
+        "name": "Quadrizeps Trainingspause"
+      },
+      "muscle_hamstring": {
+        "name": "Beinbeuger Trainingspause"
+      },
+      "muscle_adductors": {
+        "name": "Adduktoren Trainingspause"
+      },
+      "muscle_calves": {
+        "name": "Waden Trainingspause"
+      },
+      "muscle_gluteal": {
+        "name": "Gesäß Trainingspause"
+      },
+      "muscle_abs": {
+        "name": "Core Trainingspause"
+      },
+      "goal_weight": {
+        "name": "Zielgewicht"
+      },
+      "days_since_workout": {
+        "name": "Tage seit letztem Workout"
+      },
+      "personal_records": {
+        "name": "Persönliche Rekorde"
+      },
+      "workout_heart_rate": {
+        "name": "Workout-Puls"
+      },
+      "best_one_rm": {
+        "name": "Geschätztes 1RM"
+      },
+      "custom_exercises": {
+        "name": "Eigene Übungen"
+      },
+      "muscle_balance": {
+        "name": "Muskelbalance"
+      },
+      "muscle_fatigue": {
+        "name": "Muskelmüdigkeit"
+      },
+      "week_history": {
+        "name": "Wöchentliche Trainingshistorie"
+      },
+      "weekly_sets_chest": {
+        "name": "Brust Wochensätze"
+      },
+      "weekly_sets_upper_back": {
+        "name": "Oberer Rücken Wochensätze"
+      },
+      "weekly_sets_lower_back": {
+        "name": "Unterer Rücken Wochensätze"
+      },
+      "weekly_sets_trapezius": {
+        "name": "Trapez Wochensätze"
+      },
+      "weekly_sets_deltoids": {
+        "name": "Schultern Wochensätze"
+      },
+      "weekly_sets_biceps": {
+        "name": "Bizeps Wochensätze"
+      },
+      "weekly_sets_triceps": {
+        "name": "Trizeps Wochensätze"
+      },
+      "weekly_sets_forearms": {
+        "name": "Unterarme Wochensätze"
+      },
+      "weekly_sets_quadriceps": {
+        "name": "Quadrizeps Wochensätze"
+      },
+      "weekly_sets_hamstring": {
+        "name": "Beinbeuger Wochensätze"
+      },
+      "weekly_sets_adductors": {
+        "name": "Adduktoren Wochensätze"
+      },
+      "weekly_sets_calves": {
+        "name": "Waden Wochensätze"
+      },
+      "weekly_sets_gluteal": {
+        "name": "Gesäß Wochensätze"
+      },
+      "weekly_sets_abs": {
+        "name": "Core Wochensätze"
+      },
+      "live_progress": {
+        "name": "Live-Trainingsfortschritt"
+      },
+      "rest_timer": {
+        "name": "Pausentimer",
+        "state": {
+          "idle": "Bereit",
+          "running": "Läuft"
+        }
+      },
+      "coach_status": {
+        "name": "Coach",
+        "state": {
+          "idle": "Bereit",
+          "queued": "In Warteschlange",
+          "running": "Arbeitet",
+          "proposal": "Vorschlag wartet"
+        }
+      },
+      "watch_paired": {
+        "name": "Gekoppelte Uhren"
+      },
+      "watch_heart_rate": {
+        "name": "Uhr-Herzfrequenz"
+      },
+      "watch_hr_zone": {
+        "name": "Herzfrequenzzone"
+      },
+      "recommendation": {
+        "name": "Trainingsempfehlung"
+      }
+    },
+    "binary_sensor": {
+      "rest_day": {
+        "name": "Ruhetag"
+      },
+      "muscle_chest_recovering": {
+        "name": "Brust in Erholung"
+      },
+      "muscle_upper_back_recovering": {
+        "name": "Oberer Rücken in Erholung"
+      },
+      "muscle_lower_back_recovering": {
+        "name": "Unterer Rücken in Erholung"
+      },
+      "muscle_trapezius_recovering": {
+        "name": "Trapez in Erholung"
+      },
+      "muscle_deltoids_recovering": {
+        "name": "Schultern in Erholung"
+      },
+      "muscle_biceps_recovering": {
+        "name": "Bizeps in Erholung"
+      },
+      "muscle_triceps_recovering": {
+        "name": "Trizeps in Erholung"
+      },
+      "muscle_forearms_recovering": {
+        "name": "Unterarme in Erholung"
+      },
+      "muscle_quadriceps_recovering": {
+        "name": "Quadrizeps in Erholung"
+      },
+      "muscle_hamstring_recovering": {
+        "name": "Beinbeuger in Erholung"
+      },
+      "muscle_adductors_recovering": {
+        "name": "Adduktoren in Erholung"
+      },
+      "muscle_calves_recovering": {
+        "name": "Waden in Erholung"
+      },
+      "muscle_gluteal_recovering": {
+        "name": "Gesäß in Erholung"
+      },
+      "muscle_abs_recovering": {
+        "name": "Core in Erholung"
+      },
+      "active_workout": {
+        "name": "Aktives Workout"
+      },
+      "worked_out_today": {
+        "name": "Heute trainiert"
+      },
+      "worked_out_this_week": {
+        "name": "Diese Woche trainiert"
+      },
+      "day_done": {
+        "name": "Heute erledigt"
+      },
+      "nudge_pending": {
+        "name": "Trainingserinnerung fällig"
+      }
+    },
+    "calendar": {
+      "training_plan": {
+        "name": "Trainingsplan"
+      },
+      "workout_history": {
+        "name": "Workout-Verlauf"
+      }
+    },
+    "update": {
+      "instance_update": {
+        "name": "openGym-Instanz"
+      }
+    },
+    "button": {
+      "coach_accept": {
+        "name": "Coach-Vorschlag annehmen"
+      },
+      "coach_reject": {
+        "name": "Coach-Vorschlag ablehnen"
+      }
+    },
+    "number": {
+      "rest_duration": {
+        "name": "Pausentimer-Dauer"
+      }
+    },
+    "select": {
+      "today_routine": {
+        "name": "Heutige Routine",
+        "state": {
+          "rest": "Ruhetag"
+        }
+      }
+    },
+    "event": {
+      "workout_finished": {
+        "name": "Workout beendet",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "workout_finished": "Workout beendet"
+            }
+          }
+        }
+      },
+      "personal_record": {
+        "name": "Persönlicher Rekord",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "personal_record": "Persönlicher Rekord"
+            }
+          }
+        }
+      },
+      "weigh_in": {
+        "name": "Wägung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "weigh_in": "Wägung"
+            }
+          }
+        }
+      },
+      "coach_event": {
+        "name": "Coach-Ergebnis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "answer": "Antwort",
+              "debrief": "Auswertung",
+              "failed": "Fehlgeschlagen"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "log_weighin": {
+      "name": "Gewicht eintragen",
+      "description": "Trägt eine Wiegung in openGym ein (Waage → openGym).",
+      "fields": {
+        "weight": {
+          "name": "Gewicht",
+          "description": "Körpergewicht, das eingetragen wird."
+        },
+        "unit": {
+          "name": "Einheit",
+          "description": "Einheit des eingegebenen Gewichts. Leer: deine openGym-Einheit. Eine andere Einheit wird umgerechnet; die Einstellung in openGym bleibt unverändert."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Tag der Wiegung. Standard: heute."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Welches openGym-Profil (ID des Konfigurationseintrags). Standard: das erste."
+        }
+      }
+    },
+    "trigger_test_event": {
+      "name": "Test-Event senden",
+      "description": "Lässt openGym sofort ein Test-Webhook-Event zustellen.",
+      "fields": {
+        "event_type": {
+          "name": "Event-Typ",
+          "description": "Welches Test-Event openGym zustellt."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Welches openGym-Profil (ID des Konfigurationseintrags). Standard: das erste."
+        }
+      }
+    },
+    "get_workout_history": {
+      "name": "Workout-Verlauf abrufen",
+      "description": "Liefert Workouts mit Summary und Satzdetails der letzten N Tage. Antwortvariable für Vorlagen.",
+      "fields": {
+        "days": {
+          "name": "Tage",
+          "description": "Wie viele Tage zurück."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Welches openGym-Profil (ID des Konfigurationseintrags). Standard: das erste."
+        }
+      }
+    },
+    "get_routines": {
+      "name": "Routinen abrufen",
+      "description": "Liefert die gespeicherten Routinen mit ihren Übungen. Antwortvariable für Vorlagen.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Welches openGym-Profil (ID des Konfigurationseintrags). Standard: das erste."
+        }
+      }
+    },
+    "start_rest_timer": {
+      "name": "Pausentimer starten",
+      "description": "openGym schickt deinen Geräten eine Pausentimer-Benachrichtigung, die nach Ablauf klingelt.",
+      "fields": {
+        "seconds": {
+          "name": "Sekunden",
+          "description": "Pausenlänge, 1–3600 s. Standard: deine Pausenzeit aus openGym (sonst 90 s)."
+        },
+        "device_id": {
+          "name": "Geräte-ID",
+          "description": "Nur dieses Gerät (8–64 Zeichen A–Z, a–z, 0–9, _ oder -). Standard: alle deine Geräte."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Welches openGym-Profil (ID des Konfigurationseintrags). Standard: das erste."
+        }
+      }
+    },
+    "cancel_rest_timer": {
+      "name": "Pausentimer abbrechen",
+      "description": "Bricht die laufende Pausentimer-Benachrichtigung ab.",
+      "fields": {
+        "device_id": {
+          "name": "Geräte-ID",
+          "description": "Nur dieses Gerät (8–64 Zeichen A–Z, a–z, 0–9, _ oder -). Standard: alle deine Geräte."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Welches openGym-Profil (ID des Konfigurationseintrags). Standard: das erste."
+        }
+      }
+    },
+    "coach_review": {
+      "name": "Coach-Review anfordern",
+      "description": "Der openGym-Coach prüft deinen Plan; die Antwort kommt als Vorschlag (Coach-Sensor, Buttons zum Annehmen/Ablehnen). Der Coach muss auf der Instanz eingerichtet sein.",
+      "fields": {
+        "note": {
+          "name": "Notiz",
+          "description": "Worauf der Coach achten soll (optional)."
+        },
+        "lang": {
+          "name": "Sprache",
+          "description": "Sprache der Antwort."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Welches openGym-Profil (ID des Konfigurationseintrags). Standard: das erste."
+        }
+      }
+    },
+    "set_rest_day": {
+      "name": "Ruhetag setzen",
+      "description": "Macht einen Tag im openGym-Plan zum Ruhetag (oder nimmt die Tagesänderung zurück).",
+      "fields": {
+        "date": {
+          "name": "Datum",
+          "description": "Standard: heute."
+        },
+        "clear": {
+          "name": "Änderung zurücknehmen",
+          "description": "Entfernt die Tagesänderung, damit wieder der Wochenplan gilt."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Welches openGym-Profil (ID des Konfigurationseintrags). Standard: das erste."
+        }
+      }
+    },
+    "move_day": {
+      "name": "Trainingstag verschieben",
+      "description": "Verschiebt das geplante Training eines Tages auf einen anderen; der ursprüngliche Tag wird Ruhetag.",
+      "fields": {
+        "from_date": {
+          "name": "Von",
+          "description": "Tag, an dem das Training geplant ist."
+        },
+        "to_date": {
+          "name": "Nach",
+          "description": "Tag, auf den es verschoben wird."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Welches openGym-Profil (ID des Konfigurationseintrags). Standard: das erste."
+        }
+      }
+    },
+    "add_day_note": {
+      "name": "Tagesnotiz hinzufügen",
+      "description": "Markiert einen Tag als krank, unterwegs, Pause oder verletzt (plus Text). Der Tag zählt dann nicht für openGyms Erinnerungen. Nur heute oder früher; leer löscht die Notiz.",
+      "fields": {
+        "date": {
+          "name": "Datum",
+          "description": "Standard: heute."
+        },
+        "tag": {
+          "name": "Markierung",
+          "description": "krank (sick), unterwegs (travel), Pause (rest) oder verletzt (injured)."
+        },
+        "text": {
+          "name": "Text",
+          "description": "Bis zu 500 Zeichen."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Welches openGym-Profil (ID des Konfigurationseintrags). Standard: das erste."
+        }
+      }
+    },
+    "coach_ask": {
+      "name": "Coach fragen",
+      "description": "Stellt dem openGym-Coach eine Frage und gibt seine Antwort zurück (auch als Ereignis opengym_coach_answer).",
+      "fields": {
+        "question": {
+          "name": "Frage",
+          "description": "Was du wissen willst, in deinen eigenen Worten."
+        },
+        "lang": {
+          "name": "Sprache",
+          "description": "Sprache der Antwort (z. B. de, en). Standard: Sprache von Home Assistant."
+        },
+        "wait": {
+          "name": "Warten",
+          "description": "Sekunden, die auf die Antwort gewartet wird (0 = sofort zurück; die Antwort kommt dann als Ereignis)."
+        },
+        "notify": {
+          "name": "Benachrichtigen, wenn später",
+          "description": "Dauert die Antwort länger als die Wartezeit, erscheint sie als Benachrichtigung in Home Assistant."
+        },
+        "entry_id": {
+          "name": "Eintrag",
+          "description": "openGym-Eintrag (nur bei mehreren Profilen)."
+        }
+      }
+    },
+    "coach_debrief": {
+      "name": "Coach-Auswertung",
+      "description": "Lässt den Coach ein Workout lesen (Standard: das letzte) und gibt Punktzahl und Hinweise zurück (auch als Ereignis opengym_coach_debrief).",
+      "fields": {
+        "workout_id": {
+          "name": "Workout-ID",
+          "description": "openGym-ID des Workouts. Leer: das letzte."
+        },
+        "lang": {
+          "name": "Sprache",
+          "description": "Sprache der Auswertung (z. B. de, en). Standard: Sprache von Home Assistant."
+        },
+        "wait": {
+          "name": "Warten",
+          "description": "Sekunden, die auf die Auswertung gewartet wird (0 = sofort zurück)."
+        },
+        "notify": {
+          "name": "Benachrichtigen, wenn später",
+          "description": "Dauert die Auswertung länger als die Wartezeit, erscheint sie als Benachrichtigung in Home Assistant."
+        },
+        "entry_id": {
+          "name": "Eintrag",
+          "description": "openGym-Eintrag (nur bei mehreren Profilen)."
+        }
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "workout_finished": "Workout abgeschlossen",
+      "personal_record": "Neuer persönlicher Rekord",
+      "weighin_logged": "Wiegewägung erfasst"
+    },
+    "action_type": {
+      "log_weighin": "Wiegewägung protokollieren"
+    }
+  },
+  "issues": {
+    "connection_error": {
+      "title": "openGym nicht erreichbar",
+      "description": "Die openGym-Instanz konnte nicht abgefragt werden.\n\nLetzter Fehler: {error}\n\nDas wird automatisch behoben, sobald der nächste Abruf erfolgreich ist."
+    },
+    "webhook_delivery_failed": {
+      "title": "openGym kann nicht an Home Assistant zustellen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Fehlgeschlagene Zustellungen wiederholen",
+            "description": "Die Webhook-Verbindung „{label}“ in openGym hat {failed} fehlgeschlagene Zustellungen.\n\nLetzter Fehler: {error}\n\nPrüfe, ob die Home-Assistant-URL von openGym aus erreichbar ist, und bestätige dann, um die fehlgeschlagenen Zustellungen erneut einzureihen."
+          }
+        },
+        "error": {
+          "retry_failed": "openGym konnte die Zustellungen nicht erneut einreihen."
+        },
+        "abort": {
+          "not_loaded": "Der openGym-Eintrag ist nicht geladen."
+        }
+      }
+    },
+    "webhook_unauthenticated": {
+      "title": "openGym-Zustellungen sind unsigniert",
+      "description": "Home Assistant nimmt openGyms Webhook-Zustellungen ohne Signaturprüfung entgegen, weil kein Signierungs-Secret eingerichtet ist. Wer die Webhook-URL erreichen kann, könnte Events einschleusen.\n\nRichte die Verbindung unter openGym: Einstellungen → Integrationen → Webhooks → Connect erneut ein, übernimm das dort angezeigte Secret und trage es unter Home Assistant → Einstellungen → Geräte & Dienste → openGym → Konfigurieren ein (oder den Eintrag mit aktivierter Option „Webhook automatisch einrichten“ neu anlegen)."
+    }
+  },
+  "exceptions": {
+    "unknown_entry": {
+      "message": "Unbekannter openGym-Konfigurationseintrag: {entry_id}"
+    },
+    "no_entry": {
+      "message": "Kein openGym-Konfigurationseintrag gefunden."
+    },
+    "entry_not_loaded": {
+      "message": "Der openGym-Eintrag ist nicht geladen."
+    },
+    "write_failed": {
+      "message": "openGym hat die Änderung abgelehnt: {error}"
+    },
+    "write_conflict": {
+      "message": "openGym hat sich beim Schreiben ständig geändert (Revisionskonflikt). Bitte erneut versuchen."
+    },
+    "plan_same_day": {
+      "message": "Ausgangs- und Zieltag sind gleich."
+    },
+    "plan_nothing_planned": {
+      "message": "Am {date} ist kein Training geplant."
+    },
+    "plan_note_future": {
+      "message": "Tagesnotizen gehen nur für heute oder früher."
+    },
+    "plan_note_tag": {
+      "message": "Unbekannte Markierung: {tag}"
+    },
+    "coach_off": {
+      "message": "Der Coach ist auf dieser openGym-Instanz nicht eingerichtet."
+    },
+    "coach_failed": {
+      "message": "Coach-Anfrage fehlgeschlagen: {error}"
+    },
+    "coach_nothing_pending": {
+      "message": "Es wartet kein Coach-Vorschlag."
+    },
+    "coach_use_app": {
+      "message": "Dieser Vorschlag ändert die Planstruktur; bitte in der openGym-App annehmen."
+    },
+    "plan_unknown_routine": {
+      "message": "Unbekannte Routine: {routine}"
+    },
+    "no_webhook_connection": {
+      "message": "Keine Webhook-Verbindung in openGym gefunden (Einstellungen -> Integrationen)."
+    }
+  }
+}
