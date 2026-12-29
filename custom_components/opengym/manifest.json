@@ -10,6 +10,9 @@
     "categories":  [
                        "health_wellbeing"
                    ],
+    "codeowners":  [
+                       "@cob94440"
+                   ],
     "config_flow":  true,
     "dependencies":  [
                          "frontend",
@@ -17,12 +20,9 @@
                          "repairs",
                          "webhook"
                      ],
+    "documentation":  "https://github.com/cob94440/ha-opengym",
     "integration_type":  "service",
     "iot_class":  "local_push",
-    "version":  "0.12.0",
-    "documentation":  "https://github.com/cob94440/ha-opengym",
     "issue_tracker":  "https://github.com/cob94440/ha-opengym/issues",
-    "codeowners":  [
-                       "@cob94440"
-                   ]
+    "version":  "0.12.0"
 }
